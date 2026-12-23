@@ -1,176 +1,362 @@
-# Recon Draft ⚖️
-### Autonomous Bank Reconciliation Assistant &bull; Built for Review
 
-[![Tests Passing](https://img.shields.io/badge/Tests-82%2F82%20Passing-emerald?style=flat-square&logo=pytest)](tests/)
+# Recon Draft ⚖️
+### AI-Assisted Bank Reconciliation | Deterministic Calculations | Human Approval
+
+[![Tests](https://img.shields.io/badge/Tests-82%2F82%20Passing-brightgreen?style=flat-square&logo=pytest)](tests/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue?style=flat-square&logo=python)](requirements.txt)
-[![Claude 3.5 Sonnet](https://img.shields.io/badge/Model-Claude%203.5%20Sonnet-purple?style=flat-square)](src/runners.py)
-[![License: MIT](https://img.shields.io/badge/License-MIT-gray?style=flat-square)](LICENSE)
+[![LLM](https://img.shields.io/badge/LLM-Claude%203.5%20Sonnet-purple?style=flat-square)](src/runners.py)
+[![License](https://img.shields.io/badge/License-MIT-lightgrey?style=flat-square)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-teal?style=flat-square&logo=render)](https://recon-draft-s0tm.onrender.com)
 
-> **"Python does the math. Claude does the judgment. Humans approve the entries."**
+> **Python handles the calculations. AI assists with exception classification. Humans approve accounting adjustments.**
 
-**Recon Draft** is an autonomous bank reconciliation system designed for enterprise accounting (Brightloop Inc, September 2026). It solves a fundamental flaw in existing AI finance tools: **LLMs make arithmetic hallucinations, rounding errors, and create fake "plug" entries to force balances.**
+Recon Draft is an AI-assisted bank reconciliation application built with Python, Flask, and Claude 3.5 Sonnet.
 
-Instead of letting an AI perform arithmetic, Recon Draft uses a **hybrid decoupled architecture**: a deterministic Python engine handles 100% of calculations in exact integer cents, Claude 3.5 Sonnet classifies edge-case exceptions, and a human auditor retains final approval on all adjusting journal entries.
+It addresses a key challenge in AI-powered financial workflows: language models are not reliable tools for precise financial arithmetic. Instead of allowing an LLM to calculate balances or create accounting entries independently, Recon Draft separates financial computation from AI-based reasoning.
+
+The application uses a hybrid architecture:
+
+- **Python:** Performs transaction matching, monetary calculations, and balance verification.
+- **Claude 3.5 Sonnet:** Assists in classifying unmatched transactions and reconciliation exceptions.
+- **Validation layer:** Checks AI-generated references against the original transaction data.
+- **Human reviewer:** Retains approval authority over proposed adjusting journal entries.
+
+The project demonstrates how deterministic software, AI-assisted classification, and human oversight can work together in financial automation.
 
 ---
 
-## 🌐 Live Web Application
+## 🌐 Live Application
 
-- **Live URL:** [https://recon-draft-s0tm.onrender.com](https://recon-draft-s0tm.onrender.com)
-- **Primary Demo:** [https://recon-draft-s0tm.onrender.com/run](https://recon-draft-s0tm.onrender.com/run) *(Click "▶ Run Reconciliation")*
-- **Architecture Benchmarks:** [https://recon-draft-s0tm.onrender.com/evals](https://recon-draft-s0tm.onrender.com/evals)
+- **Application:** https://recon-draft-s0tm.onrender.com
+- **Run Reconciliation:** https://recon-draft-s0tm.onrender.com/run
+- **Architecture Evaluations:** https://recon-draft-s0tm.onrender.com/evals
 
 ---
 
-## 🏛️ System Architecture
+## 🏗️ System Architecture
 
-<pre>
-1. CSV Ingestion ───────► bank.csv (58 rows) &amp; ledger.csv (60 rows) in Integer Cents
-        │
-        ▼
-2. Python Pre-Matcher ──► 53 Pairs Auto-Matched (91.4%) &bull; Zero API Cost
-        │
-        ▼ (Only remaining 9 exception items sent to LLM)
-3. Claude 3.5 Sonnet  ──► Classifies: Fees, Timing, Clerical Typos, Ambiguities
-        │
-        ▼
-4. Python Tie-Out ──────► GAAP Two-Column Proof: Adjusted Bank == Adjusted Book ($0.00 Diff)
-        │
-        ▼
-5. Human Review &amp; PDF ──► Auditor Approves Exceptions &amp; Generates Signed CPA Report
-</pre>
+```text
+       Bank Statement CSV + Ledger CSV
+                    |
+                    v
+             1. CSV Ingestion
+                    |
+                    v
+          2. Deterministic Matching
+             Python Matching Engine
+                    |
+             +------+------+
+             |             |
+          Matched       Exceptions
+          Records           |
+                            v
+                  3. Claude Classification
+                     Exception Analysis
+                            |
+                            v
+                  4. Validation Layer
+                 Transaction ID Checks
+                            |
+                            v
+                  5. Deterministic Tie-Out
+                  Bank and Book Balances
+                            |
+                            v
+                  6. Human Review
+                   Pending Approval
+                            |
+                            v
+                   PDF Report Export
+```
 
-### Core Architectural Guarantees:
-1. **Integer Cents Representation:** All monetary values are strictly parsed into integer cents (e.g. `$85,573.65` = `8557365`). Floating-point math is forbidden, eliminating binary float errors (`0.1 + 0.2 != 0.3`).
-2. **Deterministic Pre-Matching:** Python pairs clean 1-to-1 transactions using exact date-window and amount hashes, **slashing LLM token costs by 55%**.
-3. **Anti-Hallucination Guardrails (`src/verify.py`):** Every ID in Claude's output is cross-referenced against source CSV files. Fabricating fake transaction IDs is impossible.
-4. **Zero Artificial Plugs:** The engine is strictly prohibited from inventing balancing entries. If numbers do not tie out, the system explicitly reports a variance.
-5. **Human-in-the-Loop Oversight:** All proposed adjusting journal entries carry status `PENDING_APPROVAL`.
+### Core Design Principles
+
+1. **Exact Monetary Arithmetic**
+
+   Financial amounts are represented as integer cents rather than binary floating-point values. For example, `$85,573.65` is represented as `8,557,365` cents. This avoids common floating-point precision problems in financial calculations.
+
+2. **Deterministic Transaction Matching**
+
+   Python performs initial transaction matching using transaction amounts and date-window rules. Clean matches are processed without requiring an LLM call.
+
+3. **AI-Assisted Exception Classification**
+
+   Claude 3.5 Sonnet helps classify unmatched transactions into categories such as bank fees, timing differences, clerical errors, and ambiguous transactions.
+
+4. **Transaction Validation**
+
+   The validation layer checks transaction references generated by the AI against the source CSV records before they are used in subsequent processing.
+
+5. **No Artificial Balancing Entries**
+
+   The system does not invent transactions to force the bank and book balances to match. Unresolved differences remain visible for review.
+
+6. **Human-in-the-Loop Approval**
+
+   Proposed adjusting journal entries are marked `PENDING_APPROVAL`. The application keeps final approval with the human reviewer.
 
 ---
 
 ## ✨ Key Features
 
-- **⚡ 1-Click Reconciliation:** Pre-configures the Full Month scenario (118 records) and executes the end-to-end pipeline in seconds.
-- **⚖️ Two-Column Mathematical Tie-Out Proof:**
-  - **Adjusted Bank Balance:** `$85,573.65` + `$2,800.00` (Deposits in Transit) - `$650.00` (Outstanding Checks) = **`$87,723.65`**
-  - **Adjusted Book Balance:** `$87,490.75` - `$127.30` (Bank Fees) - `$480.00` (NSF Return) + `$55.20` (Interest) + `$785.00` (Clerical Errors) = **`$87,723.65`**
-  - **Net Variance:** **`$0.00` (Perfect Balance)**
-- **🔍 Ambiguity Detection:** Identifies identical disbursement amounts on overlapping dates and flags them for auditor sign-off rather than guessing.
-- **📄 Publication-Grade CPA PDF Export:** Dynamically compiles the verified balance proof, adjusting journal entries, and reviewer memo into a vector PDF via ReportLab.
-- **📊 Scientific Evaluation Harness:** Benchmarks 3 distinct architectures (**v0 Baseline**, **v1 Structured Skill**, **v2 Full Agent**) across 10 operational edge cases.
+### 1. Automated Reconciliation
+
+- One-click execution of the predefined Full Month scenario.
+- Processes bank statement and ledger records.
+- Automatically matches eligible transactions.
+- Identifies unmatched and potentially ambiguous transactions.
+
+### 2. Two-Column Reconciliation Proof
+
+The application calculates adjusted bank and book balances independently.
+
+**Adjusted Bank Balance**
+
+```text
+Bank Statement Balance       $85,573.65
++ Deposits in Transit          $2,800.00
+- Outstanding Checks             $650.00
+----------------------------------------
+Adjusted Bank Balance         $87,723.65
+```
+
+**Adjusted Book Balance**
+
+```text
+Book Balance                  $87,490.75
+- Bank Fees                      $127.30
+- NSF Return                     $480.00
++ Interest                        $55.20
++ Clerical Adjustments           $785.00
+----------------------------------------
+Adjusted Book Balance         $87,723.65
+```
+
+**Final Variance: $0.00**
+
+Both adjusted balances are calculated independently and compared by the reconciliation engine.
+
+### 3. Exception Detection
+
+- Identifies unmatched transactions.
+- Classifies common reconciliation exceptions.
+- Flags ambiguous transactions for manual review.
+- Avoids automatically pairing transactions when the available evidence is insufficient.
+
+### 4. AI Output Guardrails
+
+- Validates transaction identifiers against source records.
+- Checks structured AI responses.
+- Separates AI-generated classifications from deterministic financial calculations.
+- Prevents unverified AI suggestions from being treated as approved accounting entries.
+
+### 5. PDF Report Generation
+
+Uses ReportLab to generate reconciliation reports containing:
+
+- Reconciliation summary.
+- Adjusted bank and book balances.
+- Proposed adjusting journal entries.
+- Reviewer notes and approval information.
+
+### 6. Architecture Evaluation
+
+Includes an evaluation harness that compares three implementations:
+
+- v0: Raw Claude baseline.
+- v1: Structured AI workflow.
+- v2: Full agent workflow with deterministic verification.
 
 ---
 
-## 📊 Benchmark Evaluations (v0 vs. v1 vs. v2)
+## 📊 Evaluation Results
 
-| Metric | v0 (Raw Claude Baseline) | v1 (Structured Skill) | v2 (Full Production Agent) |
-| :--- | :---: | :---: | :---: |
-| **Pass Rate** | `50.0%` (Failed edge cases) | `100.0%` | **`100.0%`** |
-| **False Matches** | `2` (Force-matched wires) | `0` | **`0` (Zero false pairings)** |
-| **Hallucinated IDs** | `0` | `0` | **`0`** |
-| **Avg Token Cost / Run** | `$0.042` | `$0.051` | **`$0.023` (55% reduction)** |
-| **Average Latency** | `1.8s` | `2.0s` | **`2.9s` (Full verification)** |
+The following results are from the project's reported evaluation runs across 10 operational edge cases.
+
+| Metric | v0: Baseline | v1: Structured | v2: Full Agent |
+|---|---:|---:|---:|
+| Pass Rate | 50% | 100% | 100% |
+| False Matches | 2 | 0 | 0 |
+| Hallucinated IDs | 0 | 0 | 0 |
+| Average Cost / Run | $0.042 | $0.051 | $0.023 |
+| Average Latency | 1.8s | 2.0s | 2.9s |
+
+**Key observations:**
+
+- The structured and full-agent implementations achieved 100% pass rates on the evaluated test cases.
+- The full-agent implementation recorded zero false matches in the evaluation.
+- Its reported average cost was approximately 55% lower than the structured implementation.
+- Additional validation increased average execution latency.
+
+*These are project-specific evaluation results, not a guarantee of performance on every real-world accounting dataset.*
+
+---
+
+## 🧰 Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Language | Python 3.11+ |
+| Backend | Flask |
+| AI Model | Claude 3.5 Sonnet |
+| Financial Calculations | Integer-based monetary arithmetic |
+| Data Processing | CSV |
+| PDF Generation | ReportLab |
+| Testing | Pytest |
+| Deployment | Render |
+| Application Server | Gunicorn |
+| CI/CD | GitHub Actions |
 
 ---
 
 ## 📂 Repository Structure
 
-```
+```text
 recon-draft/
 ├── app/
-│   ├── app.py                     # Flask REST API backend & static file server
-│   ├── static/                    # CSS design system (tokens, themes) & client JS
-│   └── templates/                 # Jinja2 templates (run, review, evals, hood)
+│   ├── app.py
+│   ├── static/
+│   └── templates/
 ├── data/
-│   └── variants/                  # Authentic synthetic scenario datasets
-│       ├── clean/                 # Perfect 1-to-1 baseline
-│       ├── timing/                # Outstanding checks & deposits in transit
-│       ├── fees/                  # Unbooked bank fees, interest, NSF check
-│       ├── errors/                # Digit transpositions & duplicate entries
-│       ├── tricky/                # Ambiguous identical amount wires
-│       └── full/                  # Production scenario (118 transactions)
+│   └── variants/
+│       ├── clean/
+│       ├── timing/
+│       ├── fees/
+│       ├── errors/
+│       ├── tricky/
+│       └── full/
 ├── docs/
-│   ├── MASTER_PROJECT_GUIDE.md    # Complete master interview & technical guide
-│   ├── TIEOUT_RULES.md            # GAAP two-column tie-out specification
-│   └── DOMAIN_INTERVIEW.md        # Domain accounting rules & constraints
+│   ├── MASTER_PROJECT_GUIDE.md
+│   ├── TIEOUT_RULES.md
+│   └── DOMAIN_INTERVIEW.md
 ├── evals/
-│   ├── run_evals.py               # Benchmark evaluation execution harness
-│   └── edge_cases.py              # Scripted edge cases & failure modes
+│   ├── run_evals.py
+│   └── edge_cases.py
 ├── src/
-│   ├── matcher.py                 # Deterministic Python pre-matching algorithm
-│   ├── money.py                   # Strict integer cents currency formatter
-│   ├── pdf_export.py              # ReportLab vector PDF generator
-│   ├── runners.py                 # Pipeline execution agents (v0, v1, v2)
-│   ├── scoring.py                 # Automated answer key scoring engine
-│   ├── tieout.py                  # Deterministic mathematical balance proof
-│   ├── tools.py                   # Inspection tools for LLM agent
-│   └── verify.py                  # Output guardrails & schema validator
-├── tests/                         # Full Pytest test suite (82 tests passing)
-├── render.yaml                    # Infrastructure-as-code for Render deployment
-└── requirements.txt               # Production Python dependencies
+│   ├── matcher.py
+│   ├── money.py
+│   ├── pdf_export.py
+│   ├── runners.py
+│   ├── scoring.py
+│   ├── tieout.py
+│   ├── tools.py
+│   └── verify.py
+├── tests/
+├── render.yaml
+└── requirements.txt
 ```
 
 ---
 
-## 🚀 Quickstart & Local Setup
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Python 3.11+
+- Git
+- Anthropic API key (for live AI classification)
 
 ### 1. Clone the Repository
+
 ```bash
 git clone https://github.com/Chandrashekhar-cloud/recon-draft.git
 cd recon-draft
 ```
 
-### 2. Set Up Virtual Environment
+### 2. Create a Virtual Environment
 
-**Windows (PowerShell):**
+**Windows PowerShell**
+
 ```powershell
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 ```
 
-**macOS / Linux:**
+**Linux / macOS**
+
 ```bash
 python3 -m venv venv
 source venv/bin/activate
 ```
 
 ### 3. Install Dependencies
+
 ```bash
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
 ### 4. Configure Environment Variables
-Create a `.env` file in the root directory:
-```bash
-ANTHROPIC_API_KEY=your_anthropic_api_key_here
+
+Create a `.env` file in the project root:
+
+```env
+ANTHROPIC_API_KEY=your_anthropic_api_key
 CLAUDE_MODEL=claude-3-5-sonnet-20241022
 ```
-*(Note: You can also run in **Replay Mode** completely offline with zero API keys).*
 
-### 5. Start the Application
+Keep API keys private. Do not commit `.env` files to GitHub.
+
+The application also supports Replay Mode for running supported workflows without making live API calls.
+
+### 5. Run the Application
+
 ```bash
 python app/app.py
 ```
-Open your browser at **`http://localhost:5000`**.
+
+Open:
+
+```text
+http://localhost:5000
+```
 
 ---
 
-## 🧪 Running the Test Suite
+## 🧪 Running Tests
 
-Recon Draft includes **82 comprehensive unit and integration tests** covering monetary arithmetic, tie-out proofs, LLM parsing, guardrails, and API endpoints:
+Run the test suite:
 
 ```bash
 pytest
 ```
 
+The project currently reports **82 passing tests**, covering monetary calculations, transaction matching, reconciliation logic, validation, and application functionality.
+
 ---
 
 ## ☁️ Deployment
 
-The project is configured for 1-click deployment on **Render** via [`render.yaml`](render.yaml):
-- **Runtime:** Python 3.11.9
-- **Server:** Gunicorn (`--workers 1 --threads 4 --timeout 120`)
-- **CI/CD:** Automated GitHub Actions test pipeline triggers on every push to `main`.
+The repository includes a Render deployment configuration through `render.yaml`.
+
+| Component | Configuration |
+|---|---|
+| Hosting | Render |
+| Runtime | Python 3.11.9 |
+| Application Server | Gunicorn |
+| Workers | 1 |
+| Threads | 4 |
+| Timeout | 120 seconds |
+| CI/CD | GitHub Actions |
+
+The CI workflow runs automated tests when changes are pushed to the configured branch.
+
+---
+
+## 🎯 Project Goals
+
+Recon Draft explores a practical approach to combining AI with financial software:
+
+- Keep financial calculations deterministic.
+- Use AI for tasks where language understanding is useful.
+- Validate AI-generated outputs before processing.
+- Preserve human control over accounting decisions.
+- Evaluate system behavior using repeatable test scenarios.
+
+**The goal is not to replace financial reviewers, but to make reconciliation workflows more consistent, transparent, and easier to review.**
+
+---
+
+**Built by [Chandrashekhar H S](https://github.com/Chandrashekhar-cloud)**
+
+[GitHub](https://github.com/Chandrashekhar-cloud) · [Portfolio](https://chandrashekhar-cloud.vercel.app) · [LinkedIn](https://linkedin.com/in/chandrashekhar-cloud)
