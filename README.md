@@ -357,6 +357,21 @@ Recon Draft explores a practical approach to combining AI with financial softwar
 
 ---
 
-**Built by [Chandrashekhar H S](https://github.com/Chandrashekhar-cloud)**
+## Author
 
-[GitHub](https://github.com/Chandrashekhar-cloud) · [Portfolio](https://chandrashekhar-cloud.vercel.app) · [LinkedIn](https://linkedin.com/in/chandrashekhar-cloud)
+**Chandrashekhar H S**  
+Cloud · DevOps · SRE
+
+[
+
+![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white)
+
+](https://github.com/Chandrashekhar-cloud)
+[
+
+![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat)
+
+](https://www.linkedin.com/in/chandrashekhar-cloud)
+[
+
+![Portfolio](https://img.shields.io/badge/Portfolio-000000?style=flat&logo=vercel&logoColor=white)
